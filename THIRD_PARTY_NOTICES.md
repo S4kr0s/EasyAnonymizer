@@ -203,3 +203,14 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## wordfreq 3.1.1: German and English words
+
+https://github.com/rspeer/wordfreq · by Robyn Speer · word data under the Creative Commons Attribution-ShareAlike 4.0
+license (https://creativecommons.org/licenses/by-sa/4.0/). `Resources/Words.txt` is a selection of its German and English
+words without their frequencies, made with `scripts/make-words.sh`, and stays under the same license.
+
+wordfreq's words come, among others, from Google Books Ngrams (http://books.google.com/ngrams), Wikipedia, the Leeds
+Internet Corpus, ParaCrawl, OpenSubtitles (http://www.opensubtitles.org/) and the SUBTLEX word lists by Marc Brysbaert
+et al. (SUBTLEX-US, SUBTLEX-UK, SUBTLEX-DE), which are freely available data
+(http://crr.ugent.be/programs-data/subtitle-frequencies).

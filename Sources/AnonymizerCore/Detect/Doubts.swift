@@ -91,7 +91,7 @@ enum Doubts {
     private static let sentence = try! NSRegularExpression(pattern: "\\p{Ll}{4,}\\. \\p{Lu}"), town = try! NSRegularExpression(pattern: "\\b\\d{4,5}\\s+\\p{Lu}")
     private static func endsLikeStreet(_ v: String) -> Bool {
         guard !matches(town, v), let word = words(v.components(separatedBy: .decimalDigits)[0]).last?.lowercased() else { return false }
-        return !["weg", "platz", "allee", "gasse"].contains(where: word.hasSuffix) && Names.isEnglish(word)
+        return !["weg", "platz", "allee", "gasse"].contains(where: word.hasSuffix) && Words.isEnglish(word)
     }
 
     /// Whether a value found in one place may be looked for everywhere. `any`, `core` and `secret` would tear a program apart.

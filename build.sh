@@ -107,7 +107,7 @@ if [[ $MODE == release && -n ${SPARKLE_PRIVATE_KEY:-} ]]; then
     rm -rf "$PROBE_DIR"
 fi
 
-cp -R Resources/*.lproj Resources/AppIcon.icns Resources/PlateDetector.mlmodelc Resources/FaceDetector.mlmodelc LICENSE "$APP/Contents/Resources/"
+cp -R Resources/*.lproj Resources/AppIcon.icns Resources/PlateDetector.mlmodelc Resources/FaceDetector.mlmodelc Resources/Words.txt LICENSE "$APP/Contents/Resources/"
 cp THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/en.lproj/"
 cp Support/Extension-Info.plist "$APPEX/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $VERSION" -c "Set :CFBundleVersion $BUILD" "$APPEX/Contents/Info.plist"

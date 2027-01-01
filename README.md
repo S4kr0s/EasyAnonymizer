@@ -160,8 +160,9 @@ file to an issue. For security issues see [SECURITY.md](SECURITY.md).
 
 Made by **Sakros** ([sakros.de](https://sakros.de)). Built with [EasyKit](https://github.com/S4kr0s/EasyKit),
 [Sparkle](https://sparkle-project.org), the plate detector of
-[open-image-models](https://github.com/ankandrew/open-image-models) and the face detector
-[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet); see
+[open-image-models](https://github.com/ankandrew/open-image-models), the face detector
+[YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) and the words of
+[wordfreq](https://github.com/rspeer/wordfreq); see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Licensed under the [GNU General Public License v3.0](LICENSE).

@@ -120,7 +120,7 @@ enum Names {
     /// Given names that are also everyday words; alone they need more proof.
     static let ambiguous: Set<String> = ["phil", "matt", "ray", "taylor", "stan", "jose", "levi", "cole", "travis", "zack", "carson", "mark", "will", "rose", "may", "april", "june", "august", "max", "grace", "hope", "faith", "joy", "art", "bill", "rich", "drew", "chase", "hunter", "mason", "carter", "dawn", "summer", "can", "per", "ole", "wolf", "falk", "till", "ernst", "frank", "christian", "roman", "florence", "virginia", "victoria", "georgia", "sydney", "paris", "jordan", "chance", "kay", "sue", "pat", "rob", "gene", "dean", "miles", "crystal", "ruby", "amber", "ivy", "iris", "viola", "flora", "hazel", "poppy", "violet", "jasper", "felicity", "verity", "primrose", "prudence", "mercedes", "santiago", "salvador", "lourdes", "hugo", "otis", "aurora", "stella", "nova", "alma", "else", "gloria", "isa", "ali", "bob", "norma", "linus", "jasmine", "maven", "gunda", "ava", "ada", "julia", "perl", "jade", "alexa", "java", "python", "go", "jay", "guy", "wolfram", "delta", "robin", "morgan", "clara", "sandy", "olive", "heather", "ginger", "daisy", "lily", "martin", "paul", "lore", "leo", "phoenix", "austin", "charlotte", "kim", "angelina"]
     /// Given names that are so often something else (colours, towns, "Bill To") that they only count in front of a surname no dictionary knows: "Ruby Obermoser", not "Ruby Depths".
-    private static let seldomGiven: Set<String> = ["allen", "amber", "april", "austin", "bailey", "beverly", "bill", "brett", "carter", "chad", "chase", "chelsea", "cooper", "crystal", "dale", "dawn", "don", "earl", "ed", "ginger", "grace", "hagen", "harper", "hertha", "holly", "hunter", "jing", "jordan", "joy", "june", "lance", "lee", "lincoln", "logan", "madison", "mark", "mason", "mats", "ming", "misty", "myrtle", "parker", "pearl", "penny", "perry", "rose", "rosemary", "ruby", "savannah", "sherry", "sierra", "spencer", "summer", "sydney", "troy", "wei", "will", "willow"]
+    private static let seldomGiven: Set<String> = ["allen", "amber", "april", "austin", "bailey", "beverly", "bill", "brett", "carter", "chad", "chase", "chelsea", "cooper", "crystal", "dale", "dawn", "don", "earl", "ed", "ginger", "grace", "hagen", "harper", "hertha", "holly", "hunter", "jing", "jordan", "joy", "june", "lance", "lee", "lincoln", "logan", "madison", "mark", "mason", "mats", "ming", "misty", "myrtle", "parker", "pearl", "penny", "perry", "rose", "rosemary", "ruby", "savannah", "sherry", "spencer", "summer", "sydney", "troy", "wei", "will", "willow"]
     /// Those that are more often a word than a name. "Max" and "Clara" aren't: once the full name is known, they mean the person.
     static let words: Set<String> = ambiguous.subtracting(["max", "phil", "matt", "ray", "taylor", "stan", "jose", "levi", "cole", "travis", "zack", "carson", "falk", "ada", "robin", "morgan", "clara", "kim", "leo", "paul", "martin", "julia", "stella", "alma", "ali", "bob", "linus", "gunda", "ava", "alexa", "jay", "wolfram", "charlotte", "angelina", "kay", "christian", "frank", "isa", "ole", "iris", "viola", "jasmine", "victoria", "gloria", "jordan", "roman", "rob", "pat"])
     /// Capitalised words that name taggers keep mistaking for people or firms.
@@ -170,7 +170,7 @@ enum Names {
         if isLower { return known && !own.contains { labels.contains($0) } }
         guard own.allSatisfy({ $0.first?.isUppercase == true }) else { return false }
         if known || parts.first.map(ambiguous.contains) == true { return own.last.map { !labels.contains($0.lowercased()) } ?? false }
-        if strict { return own.allSatisfy { !isEveryday($0) } && !own.contains { Doubts.tools.contains($0.lowercased()) } }
+        if strict { return own.count == 2 && seldomGiven.contains(own[0].lowercased()) && isRareSurname(own[1]) || own.allSatisfy { !isEveryday($0) } && !own.contains { Doubts.tools.contains($0.lowercased()) } }
         // "Wayland Tablet Protocol"
         if own.count > 2, own.dropFirst().allSatisfy(isEveryday) { return false }
         // "Xiulan Stone": a first word that no dictionary knows.
@@ -215,7 +215,8 @@ enum Names {
             from = NSMaxRange(m.range(at: 1)); let first = ns.substring(with: m.range(at: 1)).lowercased()
             let parts = first.split(separator: "-").map(String.init)
             let tail = m.range(at: 2)
-            guard parts.contains(where: given.contains) || seldomGiven.contains(first) && tail.location != NSNotFound && isRareSurname(ns.substring(with: tail)) else { continue }
+            // In a cell it ranks lowest: "Rose Quarz" in a column of products stays.
+            let isSeldom = !parts.contains(where: given.contains); if isSeldom { guard seldomGiven.contains(first), tail.location != NSNotFound, isRareSurname(ns.substring(with: tail)) else { continue } }
             if tail.location != NSNotFound {
                 let surname = ns.substring(with: tail).trimmingCharacters(in: .whitespaces)
                 let last = surname.split(separator: " ").last.map { $0.lowercased() } ?? ""
@@ -228,7 +229,7 @@ enum Names {
                 // "Felix Falk's"
                 var whole = m.range; if surname.hasSuffix("'s") || surname.hasSuffix("’s") { whole.length -= 2 }
                 if !labels.contains(last), !isThing, !(ambiguous.contains(first) && role != .value && tail.length < 4) {
-                    out.append(Span(range: whole, category: .person, source: .name, isUnsure: ambiguous.contains(first), rank: 58)); from = NSMaxRange(m.range); continue
+                    out.append(Span(range: whole, category: .person, source: .name, isUnsure: ambiguous.contains(first) || isSeldom, rank: isSeldom && role == .value ? 41 : 58)); from = NSMaxRange(m.range); continue
                 }
             }
             guard !ambiguous.contains(first), first.count > 2, !ns.substring(from: NSMaxRange(m.range(at: 1))).hasPrefix(" freundlich") else { continue }    // "Vit freundlichen Grüßen" is a misread "Mit"

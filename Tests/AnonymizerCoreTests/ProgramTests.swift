@@ -131,7 +131,9 @@ struct ReviewTests {
     /// Without Apple's name recognition these stayed: it differs from Mac to Mac.
     @Test func commonFirstNamesAreKnown() async throws {
         for n in ["Markus", "Phil", "Chris", "Ashley", "Uschi", "Ruby", "Mark"] { #expect(Names.find(in: "We met \(n) Obermoser at noon.", role: .prose).contains { $0.range == NSRange(location: 7, length: n.count + 10) && $0.category == .person }, "\(n)") }
-        for s in ["The level Ruby Depths is next to Amber Hollow.", "Bill To and Bill Number", "Mark Done", "Will Kubernetes work?"] { #expect(Names.find(in: s, role: .prose).isEmpty, "\(s)") }
+        #expect(!(try await run([("a.txt", "Contact: Mark Obermoser\n")]).text("").contains("Obermoser")))
+        #expect(try await run([("a.csv", "product,price\nRose Quarz,4.90\nPenny Markt,2.00\n")]).job.findings.isEmpty)
+        for s in ["The level Ruby Depths is next to Amber Hollow.", "Bill To and Bill Number", "Mark Done", "Ships from Sierra Leone", "Will Kubernetes work?"] { #expect(Names.find(in: s, role: .prose).isEmpty, "\(s)") }
     }
     /// The words in the app's own list are the ones the rules were made with.
     @Test func everydayWordsAreNoNames() {

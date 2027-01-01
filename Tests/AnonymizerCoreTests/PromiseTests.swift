@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// The promise of this app: nothing leaves the Mac. These tests fail when somebody adds a way out.
+/// The promises of this app: nothing leaves the Mac, and every Mac finds the same. These tests fail when somebody breaks one.
 @Suite struct PromiseTests {
     static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
 
@@ -17,5 +17,12 @@ import Testing
             #expect(p["com.apple.security.app-sandbox"] as? Bool == true)
             #expect(p.keys.filter { $0.contains("network") }.isEmpty)
         }
+    }
+    /// macOS loads its dictionaries only on demand: on a Mac without the German one, rare names stayed and nobody was told.
+    @Test func wordsComeFromTheAppsOwnList() throws {
+        for f in try FileManager.default.subpathsOfDirectory(atPath: Self.root.appendingPathComponent("Sources").path) where f.hasSuffix(".swift") {
+            let s = try String(contentsOf: Self.root.appendingPathComponent("Sources/\(f)"), encoding: .utf8); for b in ["NLEmbedding", "NSSpellChecker", ".lemma"] { #expect(!s.contains(b), "\(f) uses \(b)") }
+        }
+        #expect(try String(contentsOf: Self.root.appendingPathComponent("build.sh"), encoding: .utf8).contains("Resources/Words.txt"))
     }
 }

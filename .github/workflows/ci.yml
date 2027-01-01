@@ -22,8 +22,9 @@ jobs:
       - run: swift test
       - name: Build the app bundle (ad-hoc signed)
         run: ./build.sh
-      - name: Bundle holds the Finder extension
+      - name: Bundle holds the Finder extension, the networks and the word list
         run: |
           test -x build/EasyAnonymizer.app/Contents/PlugIns/EasyAnonymizerFinder.appex/Contents/MacOS/EasyAnonymizerFinder
+          for f in Words.txt FaceDetector.mlmodelc PlateDetector.mlmodelc; do diff -r Resources/$f build/EasyAnonymizer.app/Contents/Resources/$f; done
           codesign --verify --deep --strict build/EasyAnonymizer.app
       - run: scripts/release-notes.sh "$(cat VERSION)" | grep -q .

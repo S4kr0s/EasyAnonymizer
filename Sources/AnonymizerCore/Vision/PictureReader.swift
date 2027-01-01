@@ -373,13 +373,7 @@ final class SmallModel: @unchecked Sendable {
     /// Loaded on first use; without the Neural Engine and the graphics chip if those didn't work.
     private func model(onProcessor: Bool) throws -> MLModel {
         lock.lock(); defer { lock.unlock() }; if let m = models[onProcessor] { return m }
-        // In the app, next to the command line tool, or in the project folder somewhere above it (`.build/…`).
-        var places = [Bundle.main.resourceURL?.appendingPathComponent(name)], up = Bundle.main.executableURL?.resolvingSymlinksInPath().deletingLastPathComponent()
-        for _ in 0..<8 { places += [up?.appendingPathComponent(name), up?.appendingPathComponent("Resources/\(name)")]; up = up?.deletingLastPathComponent() }
-        #if DEBUG
-        places.append(URL(fileURLWithPath: #filePath).appendingPathComponent("../../../../Resources/\(name)").standardizedFileURL)   // tests run from Xcode's folder
-        #endif
-        guard let url = places.compactMap({ $0 }).first(where: { FileManager.default.fileExists(atPath: $0.path) }) else { throw Recognition.Failed() }
+        guard let url = Resource.url(name) else { throw Recognition.Failed() }
         let c = MLModelConfiguration(); c.computeUnits = onProcessor ? .cpuOnly : .all
         let m = try MLModel(contentsOf: url, configuration: c); models[onProcessor] = m; return m
     }

@@ -6,7 +6,7 @@ Finder menu or drop window → list with switches → checked copy next to the o
 - `Sources/AnonymizerCore`: no UI. `Engine/Job.swift` is the way in (read → find → save); a `Job` is a tree of `OpenFile`s.
   - `Formats/`: one `OpenFile` per format gives `units` (texts), `objects` (faces, plates), `metadata`, `children` (files
     inside) and writes a copy from `Edits`. `Opener` picks the reader by content, then by name.
-  - `Detect/`: `Patterns` (numbers with checksums), `Names`, `FieldNames` (what a column title says), `Detector` (runs all,
+  - `Detect/`: `Patterns` (numbers with checksums), `Names`, `Words`, `FieldNames` (what a column title says), `Detector` (runs all,
     then `link()`: what was found once is found everywhere), `StandIns` (same person → same replacement), `Doubts` (every find
     passes it: words of programs, packages, licences and public services that only look private).
   - `Vision/`: text, faces, plates. Two small networks (`Resources/PlateDetector.mlmodelc`, `FaceDetector.mlmodelc`, made by
@@ -33,6 +33,9 @@ Finder menu or drop window → list with switches → checked copy next to the o
   replaces). Everything else (PDF, programs) can't be changed in place: listed as "Attached file" and zeroed.
 - **Picture data is not text** (`BinaryFile.clean`): letters in it look like names, and changing them breaks the picture. Office for Mac keeps drawings a second time as a PDF: taken out.
   Old Excel cuts pictures into records of 8 kB; never write over the marks between them (`BinaryFile.findPictures`).
+- **Every Mac finds the same.** Whether a word is an everyday word is asked from the app's own list (`Words`, `Resources/Words.txt`, made by
+  `scripts/make-words.sh`), never from `NLEmbedding`, lemmas or the spell checker: macOS loads those dictionaries on demand, and on a Mac without the German one
+  rare names stayed without a word. `Names.tagged` (Apple's name recognition) differs between Macs, too: it may only add finds, no rule may need it.
 - **Say what wasn't checked** (`coverage`, `notes`). Never claim more.
 - Search patterns must survive any text: `Detector.inPieces` cuts endless runs. `SpeedTests` holds the bad cases.
 - Finder extension: never register a volume root (see EasyNewFile's CLAUDE.md, WatchList).

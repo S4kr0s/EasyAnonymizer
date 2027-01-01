@@ -128,6 +128,19 @@ struct ReviewTests {
         let a = try await rows("name\na. Obermoser\n")[1][0]; #expect(!a.contains("Obermoser") && a.range(of: "^[a-z]\\. \\w+$", options: .regularExpression) != nil)
         #expect(try await run([("a.txt", "Herr Jaap van der Obermoser kommt.\n")]).text("").contains("van der"))
     }
+    /// Without Apple's name recognition these stayed: it differs from Mac to Mac.
+    @Test func commonFirstNamesAreKnown() async throws {
+        for n in ["Markus", "Phil", "Chris", "Ashley", "Uschi", "Ruby", "Mark"] { #expect(Names.find(in: "We met \(n) Obermoser at noon.", role: .prose).contains { $0.range == NSRange(location: 7, length: n.count + 10) && $0.category == .person }, "\(n)") }
+        #expect(!(try await run([("a.txt", "Contact: Mark Obermoser\n")]).text("").contains("Obermoser")))
+        #expect(try await run([("a.csv", "product,price\nRose Quarz,4.90\nPenny Markt,2.00\n")]).job.findings.isEmpty)
+        for s in ["The level Ruby Depths is next to Amber Hollow.", "Bill To and Bill Number", "Mark Done", "Ships from Sierra Leone", "Will Kubernetes work?"] { #expect(Names.find(in: s, role: .prose).isEmpty, "\(s)") }
+    }
+    /// The words in the app's own list are the ones the rules were made with.
+    @Test func everydayWordsAreNoNames() {
+        for w in ["house", "table", "invoice", "schnell", "wählbarer", "wählbar".decomposedStringWithCanonicalMapping, "zebra", "über"] { #expect(Words.contains(w), "\(w)") }
+        for w in ["obermoser", "quenfell", "falke", "adler", "", "hous", "housee", "+", "\n"] { #expect(!Words.contains(w), "\(w)") }
+        #expect(Words.isEnglish("invoice") && !Words.isEnglish("schnell") && !Words.isEnglish("quenfell"))
+    }
     @Test func aRowBelongsTogether() async throws {
         let t = try await rows("first_name,dept,role,team,office,last_name,email\nAnna,Eng,Dev,Core,A1,Obermoser,a.obermoser@nordwind-tech.de\nBernd,Eng,Dev,Core,A2,Quenfell,b.quenfell@nordwind-tech.de\n")
         for r in t.dropFirst() { #expect(r[6].hasPrefix("\(r[0].lowercased().prefix(1)).\(r[5].lowercased())@")) }

@@ -107,11 +107,22 @@ enum Names {
     Alwine Antonius Arend Balthasar Berit Birger Broder Burghard Dankmar Detlev Dietlinde Dörte Eckehard Eike Eilert Ekkehard Engelbert Erdmute Ewald Fiete Focke Frauke Friedrun Gernot Gertraud Gesa Gesine Gotthilf Gottfried
     Gottlieb Gudula Gundula Hansjörg Heide Heidrun Heinke Herlinde Hermine Hilmar Hinnerk Hubertus Ilvy Irmtraud Isolde Jannes Janto Jelto Jörn Jost Karlheinz Klaas Korbinian Kunigunde Lieselotte Marret Mathis Mechthild
     Meinhard Mieke Momme Neele Okke Ortrud Ottilie Reimer Reinhild Rüdiger Ruprecht Telse Tilo Tjark Traudel Veit Wencke Wenke Wieland Zenzi
+    Abigail Aiden Alana Alexei Alfie Alyssa Anett Anette Annie Archie Arlene Ashley Aubrey Ayden Ayse Ayşe Becky Bernice Beth Bethany Betty Billy Bjørn Bobby Bonnie Bradley Brent Brianna Bridget Brooke Bryan
+    Caitlin Caleb Callum Cameron Candace Carrie Carson Cassie Charlie Chris Christy Cindy Clarence Clifford Cody Cole Colleen Colton Connie Corey Cory Courtney Curtis Daan Daphne Darlene Darrell Darren Dave
+    Debbie Debra Delores Derrick Desiree Doug Dwight Easton Eddie Edna Egon Eleonore Elijah Ellie Ernest Evan Evie Ewan Faye Felicia Floyd Freddie Freja Freya Gail Gavin Genevieve Gertrude Gilbert Gladys Glenda
+    Glenn Grayson Gunther Hailey Haley Hansi Harvey Henriette Herman Hilary Hinrich Inka Isaiah Jace Jackie Jacquelyn Janelle Jannis Jaxon Jayden Jen Jesse Jimmy Joann Jocelyn Jodi Jonah Jose Juanita Julika
+    Justin Justus Kara Kari Katelyn Katrina Kayden Kayla Kaylee Kees Kelsey Kendra Kerry Kieran Kimberly Kristen Kristy Krystal Kylie Landon Lauren Lawrence Layla Leila Leroy Lester Levi Lewis Lieke Lillian Liz
+    Lloyd Lori Lucille Mackenzie Maggie Maik Makayla Marcia Margie Margrit Marilyn Marita Markus Marsha Marvin Matt Meik Melvin Meredith Mette Micah Mikael Mikhail Mildred Millie Milton Mindy Mira Mitchell Molly
+    Morris Nathaniel Nichole Nolan Noor Nour Ollie Paige Pamela Pete Phil Phyllis Preston Rachael Ray Reece Regine Resi Rob Rodney Rory Roxanne Russell Sadie Sally Scarlett Sepp Shane Shari Shawn Sheila Shelby
+    Shelly Sherri Siegmar Skylar Stacey Stan Sybille Søren Tammy Tanya Tasha Taylor Terri Thore Tiffany Toby Tonya Tracey Traugott Travis Tyler Uschi Vernon Vicky Virgil Vroni Warren Wesley Whitney Willie Wyatt
+    Xiao Zack Zane
     """.split(whereSeparator: \.isWhitespace).map { $0.lowercased() })
     /// Given names that are also everyday words; alone they need more proof.
-    static let ambiguous: Set<String> = ["mark", "will", "rose", "may", "april", "june", "august", "max", "grace", "hope", "faith", "joy", "art", "bill", "rich", "drew", "chase", "hunter", "mason", "carter", "dawn", "summer", "can", "per", "ole", "wolf", "falk", "till", "ernst", "frank", "christian", "roman", "florence", "virginia", "victoria", "georgia", "sydney", "paris", "jordan", "chance", "kay", "sue", "pat", "rob", "gene", "dean", "miles", "crystal", "ruby", "amber", "ivy", "iris", "viola", "flora", "hazel", "poppy", "violet", "jasper", "felicity", "verity", "primrose", "prudence", "mercedes", "santiago", "salvador", "lourdes", "hugo", "otis", "aurora", "stella", "nova", "alma", "else", "gloria", "isa", "ali", "bob", "norma", "linus", "jasmine", "maven", "gunda", "ava", "ada", "julia", "perl", "jade", "alexa", "java", "python", "go", "jay", "guy", "wolfram", "delta", "robin", "morgan", "clara", "sandy", "olive", "heather", "ginger", "daisy", "lily", "martin", "paul", "lore", "leo", "phoenix", "austin", "charlotte", "kim", "angelina"]
+    static let ambiguous: Set<String> = ["phil", "matt", "ray", "taylor", "stan", "jose", "levi", "cole", "travis", "zack", "carson", "mark", "will", "rose", "may", "april", "june", "august", "max", "grace", "hope", "faith", "joy", "art", "bill", "rich", "drew", "chase", "hunter", "mason", "carter", "dawn", "summer", "can", "per", "ole", "wolf", "falk", "till", "ernst", "frank", "christian", "roman", "florence", "virginia", "victoria", "georgia", "sydney", "paris", "jordan", "chance", "kay", "sue", "pat", "rob", "gene", "dean", "miles", "crystal", "ruby", "amber", "ivy", "iris", "viola", "flora", "hazel", "poppy", "violet", "jasper", "felicity", "verity", "primrose", "prudence", "mercedes", "santiago", "salvador", "lourdes", "hugo", "otis", "aurora", "stella", "nova", "alma", "else", "gloria", "isa", "ali", "bob", "norma", "linus", "jasmine", "maven", "gunda", "ava", "ada", "julia", "perl", "jade", "alexa", "java", "python", "go", "jay", "guy", "wolfram", "delta", "robin", "morgan", "clara", "sandy", "olive", "heather", "ginger", "daisy", "lily", "martin", "paul", "lore", "leo", "phoenix", "austin", "charlotte", "kim", "angelina"]
+    /// Given names that are so often something else (colours, towns, "Bill To") that they only count in front of a surname no dictionary knows: "Ruby Obermoser", not "Ruby Depths".
+    private static let seldomGiven: Set<String> = ["allen", "amber", "april", "austin", "bailey", "beverly", "bill", "brett", "carter", "chad", "chase", "chelsea", "cooper", "crystal", "dale", "dawn", "don", "earl", "ed", "ginger", "grace", "hagen", "harper", "hertha", "holly", "hunter", "jing", "jordan", "joy", "june", "lance", "lee", "lincoln", "logan", "madison", "mark", "mason", "mats", "ming", "misty", "myrtle", "parker", "pearl", "penny", "perry", "rose", "rosemary", "ruby", "savannah", "sherry", "spencer", "summer", "sydney", "troy", "wei", "will", "willow"]
     /// Those that are more often a word than a name. "Max" and "Clara" aren't: once the full name is known, they mean the person.
-    static let words: Set<String> = ambiguous.subtracting(["max", "falk", "ada", "robin", "morgan", "clara", "kim", "leo", "paul", "martin", "julia", "stella", "alma", "ali", "bob", "linus", "gunda", "ava", "alexa", "jay", "wolfram", "charlotte", "angelina", "kay", "christian", "frank", "isa", "ole", "iris", "viola", "jasmine", "victoria", "gloria", "jordan", "roman", "rob", "pat"])
+    static let words: Set<String> = ambiguous.subtracting(["max", "phil", "matt", "ray", "taylor", "stan", "jose", "levi", "cole", "travis", "zack", "carson", "falk", "ada", "robin", "morgan", "clara", "kim", "leo", "paul", "martin", "julia", "stella", "alma", "ali", "bob", "linus", "gunda", "ava", "alexa", "jay", "wolfram", "charlotte", "angelina", "kay", "christian", "frank", "isa", "ole", "iris", "viola", "jasmine", "victoria", "gloria", "jordan", "roman", "rob", "pat"])
     /// Capitalised words that name taggers keep mistaking for people or firms.
     static let notNames: Set<String> = labels.union(everyday)
     private static let labels: Set<String> = Set("ofc sgt lt capt insp cpl victim suspect narrative complainant officer incident offender defendant plaintiff kläger klägerin beklagter beklagte täter opfer verdächtiger room raum saal konferenzraum besprechungsraum meetingraum boardroom frau herr herrn hr fr fam familie jun sen hausverwaltung hausmeister gutachter gutachterin notar notarin architekt rechtsanwalt rechtsanwältin mitschüler mitschülerin protokollführer protokollführerin consultant mrs dob montag dienstag mittwoch donnerstag freitag samstag sonntag monday tuesday wednesday thursday friday saturday sunday januar februar märz april mai juni juli august september oktober november dezember january february march may june july october december hallo hi hey liebe lieber dear hello sehr geehrte geehrter grüße gruß regards best telefon tel fax email e-mail mobil datum betreff rechnung kunde kundin kunden kundennummer rechnungsnummer adresse name vorname nachname straße ort plz seite page deutschland germany österreich austria schweiz switzerland france frankreich usa uk europe europa english deutsch german the this that wir ich sie ihr ihre mein meine unser unsere bitte danke thanks please total summe betrag euro eur usd mwst ust iban bic swift gmbh ag kg json xml csv http https api url id uuid true false null none todo fixme note error warning info debug pdf word excel powerpoint office windows macos linux ios android iphone ipad mac google apple microsoft amazon facebook twitter instagram youtube linkedin github gitlab docker kubernetes python java javascript typescript swift rust node react angular vue sql mysql postgres postgresql sqlite redis mongodb chrome firefox safari slack zoom teams outlook whatsapp telegram discord bluetooth wifi wlan usb hdmi herr frau herrn mr mrs ms dr prof anlage anhang vertrag termin meeting montags version status beispiel test example sample lorem ipsum".split(separator: " ").map(String.init))
@@ -138,15 +149,8 @@ enum Names {
     static func isGiven(_ s: String) -> Bool { given.contains(s.lowercased()) }
     /// A word a dictionary knows, or one of the words that start headings.
     static func isEveryday(_ s: String) -> Bool {
-        let w = s.lowercased(); if notNames.contains(w) { return true }
-        lock.lock(); if let hit = known[w] { lock.unlock(); return hit }; lock.unlock()
-        var isKnown = dictionaries.contains { $0.contains(w) }
-        // "Wählbarer" is a form of "wählbar".
-        if !isKnown, w.count > 4 { let t = NLTagger(tagSchemes: [.lemma]); t.string = w; for l in [NLLanguage.german, .english] where !isKnown { t.setLanguage(l, range: w.startIndex..<w.endIndex); if let lemma = t.tag(at: w.startIndex, unit: .word, scheme: .lemma).0?.rawValue.lowercased(), lemma != w { isKnown = dictionaries.contains { $0.contains(lemma) } } } }
-        lock.lock(); if known.count > 20000 { known.removeAll() }; known[w] = isKnown; lock.unlock(); return isKnown
+        let w = s.lowercased(); return notNames.contains(w) || Words.contains(w)
     }
-    static func isEnglish(_ s: String) -> Bool { dictionaries.last?.contains(s.lowercased()) ?? false }
-    private static let lock = NSLock(); nonisolated(unsafe) private static var known: [String: Bool] = [:]
     private static let mailName = re("^\\s*\"?([^\"<>@]{2,60}?)\"?\\s*<[^<>@\\s]+@")
     /// "Ziva Quenfell <ziva@…>"
     static func beforeMail(_ s: String) -> [Span] {
@@ -166,7 +170,7 @@ enum Names {
         if isLower { return known && !own.contains { labels.contains($0) } }
         guard own.allSatisfy({ $0.first?.isUppercase == true }) else { return false }
         if known || parts.first.map(ambiguous.contains) == true { return own.last.map { !labels.contains($0.lowercased()) } ?? false }
-        if strict { return own.allSatisfy { !isEveryday($0) } && !own.contains { Doubts.tools.contains($0.lowercased()) } }
+        if strict { return own.count == 2 && seldomGiven.contains(own[0].lowercased()) && isRareSurname(own[1]) || own.allSatisfy { !isEveryday($0) } && !own.contains { Doubts.tools.contains($0.lowercased()) } }
         // "Wayland Tablet Protocol"
         if own.count > 2, own.dropFirst().allSatisfy(isEveryday) { return false }
         // "Xiulan Stone": a first word that no dictionary knows.
@@ -182,6 +186,8 @@ enum Names {
         while true { let s = ns.substring(with: r); guard let gap = s.rangeOfCharacter(from: .whitespacesAndNewlines), notNames.contains(s[..<gap.lowerBound].lowercased().trimmingCharacters(in: .punctuationCharacters)), s[gap.upperBound...].contains(where: \.isUppercase) else { return r }; let n = (String(s[..<gap.upperBound]) as NSString).length; r = NSRange(location: r.location + n, length: r.length - n) }
     }
 
+    /// "Obermoser", not "Jonas" ("Will Jonas come?"), "Kubernetes" or "CSV".
+    private static func isRareSurname(_ s: String) -> Bool { guard let w = s.split(separator: " ").last, w.count > 3, w.dropFirst().contains(where: \.isLowercase) else { return false }; return !isGiven(String(w)) && !isEveryday(String(w)) && !Doubts.tools.contains(w.lowercased()) && !Doubts.isCamelCase(String(w)) }
     private static let givenAndSurname = re("(?<![\\p{L}\\d-])(\\p{Lu}[\\p{L}]+(?:-\\p{Lu}[\\p{L}]+)?)((?:[^\\S\\n]\\p{Lu}\\.)?(?:[^\\S\\n](?:von|van|de|der|zu|di|del|la|da|dos|el|al))*[^\\S\\n]\\p{Lu}[\\p{L}'’]+(?:-\\p{Lu}[\\p{L}'’]+)*)?(?![\\p{L}\\d])")
     private static let inverted = re("(?<![\\p{L}\\d-])\\p{Lu}[\\p{L}'’]+(?:-\\p{Lu}[\\p{L}'’]+)*,\\s(\\p{Lu}[\\p{L}]+)(?:\\s\\p{Lu}[\\p{L}.]*)?(?![\\p{L}\\d-])")
 
@@ -208,8 +214,9 @@ enum Names {
         while let m = givenAndSurname.firstMatch(in: text, options: .withTransparentBounds, range: NSRange(location: from, length: ns.length - from)) {
             from = NSMaxRange(m.range(at: 1)); let first = ns.substring(with: m.range(at: 1)).lowercased()
             let parts = first.split(separator: "-").map(String.init)
-            guard parts.contains(where: { given.contains($0) }) else { continue }
             let tail = m.range(at: 2)
+            // In a cell it ranks lowest: "Rose Quarz" in a column of products stays.
+            let isSeldom = !parts.contains(where: given.contains); if isSeldom { guard seldomGiven.contains(first), tail.location != NSNotFound, isRareSurname(ns.substring(with: tail)) else { continue } }
             if tail.location != NSNotFound {
                 let surname = ns.substring(with: tail).trimmingCharacters(in: .whitespaces)
                 let last = surname.split(separator: " ").last.map { $0.lowercased() } ?? ""
@@ -222,7 +229,7 @@ enum Names {
                 // "Felix Falk's"
                 var whole = m.range; if surname.hasSuffix("'s") || surname.hasSuffix("’s") { whole.length -= 2 }
                 if !labels.contains(last), !isThing, !(ambiguous.contains(first) && role != .value && tail.length < 4) {
-                    out.append(Span(range: whole, category: .person, source: .name, isUnsure: ambiguous.contains(first), rank: 58)); from = NSMaxRange(m.range); continue
+                    out.append(Span(range: whole, category: .person, source: .name, isUnsure: ambiguous.contains(first) || isSeldom, rank: isSeldom && role == .value ? 41 : 58)); from = NSMaxRange(m.range); continue
                 }
             }
             guard !ambiguous.contains(first), first.count > 2, !ns.substring(from: NSMaxRange(m.range(at: 1))).hasPrefix(" freundlich") else { continue }    // "Vit freundlichen Grüßen" is a misread "Mit"
@@ -296,7 +303,7 @@ enum Names {
     private static let twoWords = re("^(\\p{Lu}\\p{Ll}{2,})[ ](?:(?:von|van|de|der|zu|\\p{Lu}\\.)[ ])?((?:[OD][’']|Mc|Mac|Fitz)?\\p{Lu}[\\p{Ll}’']{2,}(?:-\\p{Lu}\\p{Ll}+)?)$")
     /// "Ziva Quenfell" alone in a cell, a tab or a file name: two words that no dictionary knows.
     static func rare(_ text: String) -> [Span] {
-        let ns = text as NSString; guard ns.length < 50, let m = twoWords.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)), dictionaries.count == 2 else { return [] }
+        let ns = text as NSString; guard ns.length < 50, let m = twoWords.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) else { return [] }
         for g in 1...2 { let w = ns.substring(with: m.range(at: g)).lowercased(); if isEveryday(w) { return [] } }
         return [Span(range: m.range, category: .person, source: .name, isUnsure: true, rank: 45)]
     }
@@ -334,7 +341,6 @@ enum Names {
     private static let codeText = re("\"((?:[^\"\\\\]|\\\\.)*)\"|'((?:[^'\\\\]|\\\\.)*)'|(?:^|\\s)(?://|#|--|;|REM )(.*)$|^\\s*(?:/?\\*\\*?|<!--)(.*)$")
 
     private static let surname = re("[^\\S\\n](\\p{Lu}[\\p{Ll}'’]{2,}(?:-\\p{Lu}[\\p{L}'’]+)*)(?![\\p{L}\\d])")
-    private static let dictionaries = [NLLanguage.german, .english].compactMap { NLEmbedding.wordEmbedding(for: $0) }
 
     /// Apple's own name recognition. Good in English, over-eager in German, so it only adds what looks like a name.
     static func tagged(in text: String) -> [Span] {
@@ -353,7 +359,7 @@ enum Names {
             // "for Ziva Quenfell.": an unusual surname is often left out. A word no dictionary knows belongs to the name.
             if category != .organization, !s.contains(" "), let m = surname.firstMatch(in: text, options: .anchored, range: NSRange(location: NSMaxRange(range), length: (text as NSString).length - NSMaxRange(range))) {
                 let w = (text as NSString).substring(with: m.range(at: 1)).lowercased()
-                if !notNames.contains(w), !dictionaries.contains(where: { $0.contains(w) }) { range.length += m.range.length; category = .person }
+                if !notNames.contains(w), !Words.contains(w) { range.length += m.range.length; category = .person }
             }
             // "Leandros Mitschüler Emre" are two people and a word.
             let words = s.components(separatedBy: " "); if category == .person, words.count > 2, let odd = words.indices.dropFirst().dropLast().first(where: { isEveryday(words[$0]) && !isGiven(words[$0]) && words[$0].first?.isUppercase == true }) {

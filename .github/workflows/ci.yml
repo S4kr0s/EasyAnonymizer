@@ -27,4 +27,15 @@ jobs:
           test -x build/EasyAnonymizer.app/Contents/PlugIns/EasyAnonymizerFinder.appex/Contents/MacOS/EasyAnonymizerFinder
           for f in Words.txt FaceDetector.mlmodelc PlateDetector.mlmodelc; do diff -r Resources/$f build/EasyAnonymizer.app/Contents/Resources/$f; done
           codesign --verify --deep --strict build/EasyAnonymizer.app
+      - name: The built app stays open, and the release build works on example files
+        run: scripts/start-check.sh build/EasyAnonymizer.app
+      # To start what GitHub built on a Mac with another macOS before tagging a release.
+      - if: always()
+        run: ditto -c -k --keepParent build/EasyAnonymizer.app build/EasyAnonymizer-test.zip
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: EasyAnonymizer-test
+          path: build/EasyAnonymizer-test.zip
+          retention-days: 3
       - run: scripts/release-notes.sh "$(cat VERSION)" | grep -q .

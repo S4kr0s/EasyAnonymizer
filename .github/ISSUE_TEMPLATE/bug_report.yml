@@ -1,0 +1,48 @@
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach a private file.** Rebuild the problem with made-up data.
+        If something private stayed in a copy, report it [privately](https://github.com/S4kr0s/EasyAnonymizer/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: kind
+    attributes:
+      label: Kind of file
+      description: The file ending and the program that made it.
+      placeholder: ".docx from Word for Mac"
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How did you start it?
+      options:
+        - Anonymize… in the right-click menu
+        - Anonymize Now in the right-click menu
+        - Dropped on the window
+        - Something else
+  - type: input
+    id: version
+    attributes:
+      label: EasyAnonymizer version
+      description: EasyAnonymizer menu → About EasyAnonymizer.
+      placeholder: "0.1.0 (12)"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: "macOS 15.6 (24G84), MacBook Pro M3"
+    validations:
+      required: true

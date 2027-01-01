@@ -1,0 +1,7 @@
+Mandant: Obermoser
+Kind: Mila Thalmann
+Client: Xiulan Stone
+Coach: Jonas
+Parent: Base layout
+Officer: Sgt. T. Delacroix
+Trainer: Dr. Falk

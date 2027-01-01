@@ -1,0 +1,3 @@
+id,name,parent,kind,client
+1,Front Panel,Main Housing,Metal Part,Web App
+2,Back Panel,Main Housing,Metal Part,Web App

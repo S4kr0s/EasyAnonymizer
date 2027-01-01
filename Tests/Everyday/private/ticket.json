@@ -1,0 +1,4 @@
+{"ticket":{"id":48213,"status":"open","priority":"high","requester":{"name":"Siobhan O'Dwyer","email":"siobhan@odwyerlaw.test","phone":"+353 87 123 4567","locale":"en-IE","time_zone":"Dublin"},
+"subject":"Can't log in since Tuesday","description":"Hi, this is Siobhan from O'Dwyer Law. My login sodwyer stopped working after the update to version 4.2.1. Error code E-1042. My IP is 86.41.22.7. Call me or my colleague Padraig on 01 677 1234. Thanks, Siobhan","tags":["login","ios"],
+"assignee":{"id":7,"name":"Kenji Watanabe"},"custom_fields":[{"id":1,"value":"IE-LAW-0091"},{"id":2,"value":"iPhone 15 Pro"}],
+"via":{"channel":"email","source":{"from":{"address":"siobhan@odwyerlaw.test"},"to":{"address":"help@acme.test"}}}}}

@@ -1,0 +1,4 @@
+timestamp,station,temperature_c,humidity,pressure_hpa,status,firmware
+2026-01-01T00:00:00Z,north-roof,3.4,81,1012.5,ok,2.1.7
+2026-01-01T00:10:00Z,north-roof,3.3,82,1012.4,ok,2.1.7
+2026-01-01T00:20:00Z,south-wall,4.1,79,1012.4,low battery,2.1.5

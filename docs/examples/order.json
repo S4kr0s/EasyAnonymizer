@@ -1,0 +1,9 @@
+{
+  "order": "ORD-2026-004417",
+  "customer": { "id": "C-10482", "name": "Clara Whitfield", "phone": "+1 503 555 0114" },
+  "card": "4111 1111 1111 1111",
+  "amount": 129.5,
+  "device": { "ip": "203.0.113.58", "location": [45.5152, -122.6784] },
+  "apiKey": "sk_live_9fK2mQ7xLr4TzW8bVn3P",
+  "note": "Clara asked Tom Okafor to call back before Friday."
+}

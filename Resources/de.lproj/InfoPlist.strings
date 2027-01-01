@@ -1,0 +1,11 @@
+/* Info.plist text Finder shows (Get Info). */
+
+"NSHumanReadableCopyright" = "Von Sakros. GPL-3.0.";
+
+/* What macOS says when it asks for a folder. */
+"NSDesktopFolderUsageDescription" = "EasyAnonymizer liest die Dateien, die du auswählst, und legt die Kopie daneben. Nichts verlässt deinen Mac.";
+"NSDocumentsFolderUsageDescription" = "EasyAnonymizer liest die Dateien, die du auswählst, und legt die Kopie daneben. Nichts verlässt deinen Mac.";
+"NSDownloadsFolderUsageDescription" = "EasyAnonymizer liest die Dateien, die du auswählst, und legt die Kopie daneben. Nichts verlässt deinen Mac.";
+"NSRemovableVolumesUsageDescription" = "EasyAnonymizer liest die Dateien, die du auswählst, und legt die Kopie daneben. Nichts verlässt deinen Mac.";
+"NSNetworkVolumesUsageDescription" = "EasyAnonymizer liest die Dateien, die du auswählst, und legt die Kopie daneben. Nichts verlässt deinen Mac.";
+"NSFileProviderDomainUsageDescription" = "EasyAnonymizer liest die Dateien, die du auswählst, und legt die Kopie daneben. Nichts verlässt deinen Mac.";

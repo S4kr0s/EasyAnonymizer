@@ -1,0 +1,3 @@
+2026-11-14 08:14:09 INFO  login user=clara.whitfield ip=203.0.113.58
+2026-11-14 08:15:40 WARN  mail to clara.whitfield@brightfen.test bounced
+2026-11-14 08:16:02 ERROR payment failed for C-10482 (Clara Whitfield)

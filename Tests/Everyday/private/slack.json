@@ -1,0 +1,2 @@
+[{"type":"message","user":"U02ABCD1234","text":"<@U03EFGH5678> can you ping Anneke from Nordlys? Her number is +47 912 34 567","ts":"1767225600.000100","user_profile":{"real_name":"Priyanka Raghunathan","display_name":"priya","image_72":"https://avatars.slack-edge.com/2025-01-01/123_abc.png","team":"T0123"}},
+{"type":"message","user":"U03EFGH5678","text":"sure, also staging creds: deploy / hunter2-Sommer! on db-03.nordlys.internal","ts":"1767225700.000200","user_profile":{"real_name":"Bartek W.","display_name":"bartek"}}]

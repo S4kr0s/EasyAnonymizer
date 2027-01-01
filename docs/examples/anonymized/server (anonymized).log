@@ -1,0 +1,3 @@
+2026-11-14 08:14:09 INFO  login user=elia.barlow ip=192.0.2.1
+2026-11-14 08:15:40 WARN  mail to elia.barlow@company1.example bounced
+2026-11-14 08:16:02 ERROR payment failed for C-00002 (Elia Barlow)

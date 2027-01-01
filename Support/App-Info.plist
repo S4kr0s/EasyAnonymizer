@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key><string>EasyAnonymizer</string>
+	<key>CFBundleDisplayName</key><string>EasyAnonymizer</string>
+	<key>CFBundleIdentifier</key><string>de.sakros.EasyAnonymizer</string>
+	<key>CFBundleExecutable</key><string>EasyAnonymizer</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundleShortVersionString</key><string>0.0.0</string>
+	<key>CFBundleVersion</key><string>0</string>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleLocalizations</key><array><string>en</string><string>de</string></array>
+	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key><string>15.0</string>
+	<key>NSHumanReadableCopyright</key><string>Made by Sakros. GPL-3.0.</string>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<key>NSDesktopFolderUsageDescription</key><string>EasyAnonymizer reads the files you choose and saves the copy next to them. Nothing leaves your Mac.</string>
+	<key>NSDocumentsFolderUsageDescription</key><string>EasyAnonymizer reads the files you choose and saves the copy next to them. Nothing leaves your Mac.</string>
+	<key>NSDownloadsFolderUsageDescription</key><string>EasyAnonymizer reads the files you choose and saves the copy next to them. Nothing leaves your Mac.</string>
+	<key>NSRemovableVolumesUsageDescription</key><string>EasyAnonymizer reads the files you choose and saves the copy next to them. Nothing leaves your Mac.</string>
+	<key>NSNetworkVolumesUsageDescription</key><string>EasyAnonymizer reads the files you choose and saves the copy next to them. Nothing leaves your Mac.</string>
+	<key>NSFileProviderDomainUsageDescription</key><string>EasyAnonymizer reads the files you choose and saves the copy next to them. Nothing leaves your Mac.</string>
+	<key>SUEnableDownloaderService</key><true/>
+	<key>SUEnableInstallerLauncherService</key><true/>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key><string>File or folder</string>
+			<key>CFBundleTypeRole</key><string>Viewer</string>
+			<key>LSHandlerRank</key><string>Alternate</string>
+			<key>LSItemContentTypes</key><array><string>public.data</string><string>public.folder</string><string>com.apple.package</string></array>
+		</dict>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key><string>de.sakros.EasyAnonymizer.request</string>
+			<key>CFBundleURLSchemes</key><array><string>easyanonymizer</string></array>
+		</dict>
+	</array>
+</dict>
+</plist>

@@ -1,0 +1,81 @@
+[
+  {
+    "metadataOutputVersion" : "3.0",
+    "shortDescription" : "Finds vehicle license plates. Output: 5 x 8400 (center x, center y, width, height, score) in pixels.",
+    "outputSchema" : [
+      {
+        "hasShapeFlexibility" : "0",
+        "isOptional" : "0",
+        "dataType" : "Float16",
+        "formattedType" : "MultiArray (Float16 1 × 5 × 8400)",
+        "shortDescription" : "",
+        "shape" : "[1, 5, 8400]",
+        "name" : "boxes",
+        "type" : "MultiArray"
+      }
+    ],
+    "storagePrecision" : "Float16",
+    "modelParameters" : [
+
+    ],
+    "author" : "open-image-models by ankandrew, converted for EasyAnonymizer",
+    "specificationVersion" : 7,
+    "license" : "MIT",
+    "mlProgramOperationTypeHistogram" : {
+      "Concat" : 33,
+      "Ios16.cast" : 1,
+      "Ios16.mul" : 3,
+      "SliceByIndex" : 16,
+      "Transpose" : 1,
+      "Ios16.sub" : 2,
+      "Ios16.maxPool" : 3,
+      "UpsampleNearestNeighbor" : 2,
+      "Ios16.conv" : 186,
+      "Ios16.add" : 44,
+      "Ios16.sigmoid" : 1,
+      "Ios16.avgPool" : 5,
+      "Ios16.softmax" : 1,
+      "Split" : 2,
+      "Ios16.reshape" : 5,
+      "Ios16.silu" : 179
+    },
+    "computePrecision" : "Mixed (Float16, Float32, Int32)",
+    "stateSchema" : [
+
+    ],
+    "isUpdatable" : "0",
+    "availability" : {
+      "macOS" : "13.0",
+      "tvOS" : "16.0",
+      "visionOS" : "1.0",
+      "watchOS" : "9.0",
+      "iOS" : "16.0",
+      "macCatalyst" : "16.0"
+    },
+    "modelType" : {
+      "name" : "MLModelType_mlProgram"
+    },
+    "inputSchema" : [
+      {
+        "height" : "640",
+        "colorspace" : "RGB",
+        "isOptional" : "0",
+        "width" : "640",
+        "isColor" : "1",
+        "formattedType" : "Image (Color 640 × 640)",
+        "hasSizeFlexibility" : "0",
+        "type" : "Image",
+        "shortDescription" : "",
+        "name" : "image"
+      }
+    ],
+    "userDefinedMetadata" : {
+      "com.github.apple.coremltools.conversion_date" : "2026-12-31",
+      "com.github.apple.coremltools.source" : "torch==2.7.0",
+      "com.github.apple.coremltools.version" : "9.0",
+      "com.github.apple.coremltools.source_dialect" : "TorchScript"
+    },
+    "generatedClassName" : "PlateDetector",
+    "method" : "predict"
+  }
+]

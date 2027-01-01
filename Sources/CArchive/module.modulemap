@@ -1,0 +1,6 @@
+module CArchive [system] {
+    header "carchive.h"
+    link "archive"
+    link "z"
+    export *
+}

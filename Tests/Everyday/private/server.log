@@ -1,0 +1,5 @@
+2026-12-30T08:12:44.120Z INFO  [api] GET /v1/users/48213/orders?email=anneke.lund%40nordlys.test 200 34ms ip=81.166.12.9 ua="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"
+2026-12-30T08:12:45.001Z WARN  [auth] failed login for user 'alund' from 81.166.12.9 (attempt 3)
+2026-12-30T08:12:46.221Z ERROR [mail] could not deliver to Anneke Lund <anneke.lund@nordlys.test>: 550 5.1.1 mailbox unavailable
+2026-12-30T08:12:47.000Z DEBUG [session] token=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0ODIxMyJ9.dGVzdHNpZ25hdHVyZQ sid=9f8b7c6d5e4f
+2026-12-30T08:12:48.000Z INFO  [job] processed 2048 rows in 12.5 s, version 3.14.2, worker-7

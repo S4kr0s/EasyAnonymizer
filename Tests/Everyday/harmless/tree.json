@@ -1,0 +1,1 @@
+{"nodes":[{"id":"a1","name":"Main Camera","parent":"Scene Root","kind":"Camera"},{"id":"a2","name":"Directional Light","parent":"Scene Root","kind":"Light"},{"id":"a3","name":"Player Model","parent":"Main Camera","kind":"Mesh","parent_id":"a1","client_version":"Chrome Mobile"}]}

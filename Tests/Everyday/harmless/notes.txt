@@ -1,0 +1,6 @@
+Meeting notes, Product Sync
+- Roadmap: dark mode ships in Q2, offline mode moves to Q3
+- Bug triage: 14 open, 3 critical. The Safari crash is fixed in build 4711
+- Marketing wants new screenshots for the App Store and Google Play
+- Decision: we keep the free tier at 5 projects and raise Pro to 12 USD
+- Next meeting: Tuesday 10:00, Room Berlin

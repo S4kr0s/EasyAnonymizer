@@ -1,0 +1,5 @@
+customer_id,name,email,birth_date,zip,iban,plan,monthly_fee
+C-10482,Clara Whitfield,clara.whitfield@brightfen.test,1984-03-17,97214,DE89370400440532013000,Pro,49.90
+C-10483,Tom Okafor,tom.okafor@brightfen.test,1991-10-05,97209,GB29NWBK60161331926819,Basic,9.90
+C-10484,Priya Raman,p.raman@quillhaven.test,1978-06-29,98101,FR1420041010050500013M02606,Pro,49.90
+C-10482,Clara Whitfield,clara.whitfield@brightfen.test,1984-03-17,97214,DE89370400440532013000,Backup,4.90

@@ -1,0 +1,4 @@
+The Transistor: a short history
+In the early 1950s, transistors began to replace vacuum tubes in hearing aids and radios. By 1965 an integrated circuit held about 50 components; by 1971 the first commercial microprocessor had 2,300. Production moved to larger wafers: 150 mm in 1983, 200 mm in 1992 and 300 mm in 2002.
+Modern chips are made in steps: deposition, lithography, etching and doping. A single layer can need more than 40 separate passes. Power density stopped scaling around 2006, so designers turned to multiple cores. Chapter 3 explains the economics; see Table 2 and Figure 14 for details.
+Key terms: gate length, leakage current, yield, die size. Further reading: Section 4.2, pages 112-118.

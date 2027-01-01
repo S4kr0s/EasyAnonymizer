@@ -1,0 +1,10 @@
+name: Crystal Caverns
+engine: Unity 6000.0.32f1
+levels:
+  - name: Amber Hollow
+    enemies: [Stone Golem, Frost Wisp, Iron Warden]
+    reward: 250
+  - name: Ruby Depths
+    enemies: [Ember Drake]
+    reward: 400
+settings: { difficulty: hard, max_players: 4, tick_rate: 60 }

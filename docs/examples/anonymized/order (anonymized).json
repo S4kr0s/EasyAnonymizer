@@ -1,0 +1,9 @@
+{
+  "order": "ORD-0000-000001",
+  "customer": { "id": "C-00002", "name": "Elia Barlow", "phone": "+1 555 000 0001" },
+  "card": "4000 0000 0000 0010",
+  "amount": 129.5,
+  "device": { "ip": "192.0.2.1", "location": [0.0002, 0.0001] },
+  "apiKey": "sk_live_XXXXXXXXXXXXXXXXXXX1",
+  "note": "Elia asked Sascha Milby to call back before Friday."
+}

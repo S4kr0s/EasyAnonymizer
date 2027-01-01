@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shop-frontend
+  namespace: Production
+spec:
+  template:
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.25
+---
+kind: ConfigMap
+tenant: Contoso Retail
+client: Axios
+parent: Base Layout
+player: Video Player
+officer: Data Protection
+coach: Express Coach

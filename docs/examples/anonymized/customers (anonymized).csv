@@ -1,0 +1,5 @@
+customer_id,name,email,birth_date,zip,iban,plan,monthly_fee
+C-00002,Elia Barlow,elia.barlow@company1.example,1985-12-14,10003,DE09000000000000000001,Pro,49.90
+C-00003,Sascha Milby,sascha.milby@company1.example,1991-03-02,10001,GB48TEST00000000000002,Basic,9.90
+C-00004,Bente Quelle,b.quelle@company2.example,1977-09-26,10002,FR4400000000000000000T00003,Pro,49.90
+C-00002,Elia Barlow,elia.barlow@company1.example,1985-12-14,10003,DE09000000000000000001,Backup,4.90

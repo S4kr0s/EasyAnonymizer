@@ -31,7 +31,7 @@ struct DoneView: View {
         return r.hidden == 0 ? L("Nothing was hidden", "Nichts wurde entfernt") : L("Your copy is ready", "Deine Kopie ist fertig")
     }
     private func detail(_ r: Job.Result) -> String {
-        if !r.leftovers.isEmpty { return L("These details were supposed to go but are still there. Don’t share this copy.", "Diese Angaben sollten weg, sind aber noch da. Gib diese Kopie nicht weiter.") }
+        if !r.leftovers.isEmpty { return L("The app tried to remove these details three times and can’t reach them. Don’t share this copy.", "Die App hat dreimal versucht, diese Angaben zu entfernen, und kommt nicht heran. Gib diese Kopie nicht weiter.") }
         if !r.checked { return L("Look through it yourself before you share it.", "Sieh sie dir selbst an, bevor du sie weitergibst.") }
         if r.hidden == 0 { return session.findings.isEmpty ? L("Nothing private was found, so the copy says the same as the original.", "Es wurde nichts Privates gefunden. In der Kopie steht also dasselbe wie im Original.") : L("Everything was switched off, so the copy says the same as the original.", "Alles war ausgeschaltet. In der Kopie steht also dasselbe wie im Original.") }
         let n = r.hidden == 1 ? L("1 detail is gone.", "1 Angabe ist weg.") : L("\(r.hidden) details are gone.", "\(r.hidden) Angaben sind weg.")

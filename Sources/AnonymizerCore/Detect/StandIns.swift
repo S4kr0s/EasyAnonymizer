@@ -17,7 +17,8 @@ public final class StandIns: @unchecked Sendable {
     /// Found values with a number in them. A file that was anonymized before is full of "+1 555 000 0001": the next number must be one it doesn't have.
     private let found: Needles; private let foundCount: Int; private var hopeless: Set<Category> = []
     private let mix = Int.random(in: 0..<1000)
-    private let dateShift = Int.random(in: 40...320) * (Bool.random() ? 1 : -1)
+    /// All dates move by the same number of days, so that the time between them stays.
+    private var dateShift = Int.random(in: 40...320) * (Bool.random() ? 1 : -1)
     /// "3/7/84": a file that also has a "3/17/84" writes the month first.
     private let monthFirst: Bool
     /// "May" is a whole name, or a short one where the others are "Nov" and "Dec".
@@ -28,7 +29,8 @@ public final class StandIns: @unchecked Sendable {
     private var userNames: [String: (first: String, last: String, form: Int)] = [:]
 
     /// - Parameter names: first and last names that belong together; one of them can be empty.
-    public init(style: Style, taken: Set<String> = [], found: Set<String> = [], names: [(first: String, last: String)] = []) {
+    /// - Parameter dates: the dates that will be moved; days in a spreadsheet as their number.
+    public init(style: Style, taken: Set<String> = [], found: Set<String> = [], names: [(first: String, last: String)] = [], dates: Set<String> = []) {
         self.style = style; self.taken = taken; let parts = found.union(found.filter { $0.contains("@") }.flatMap { $0.components(separatedBy: "@") }.filter { $0.contains(where: \.isNumber) })
         self.found = Needles(parts.map { Array($0.utf8) }); foundCount = parts.count
         let slashes = found.compactMap { v -> (Int, Int)? in let p = v.split(separator: "/"); guard p.count == 3, p[0].count < 3, p[1].count < 3, [2, 4].contains(p[2].count), let a = Int(p[0]), let b = Int(p[1]), a < 32, b < 32, Int(p[2]) != nil else { return nil }; return (a, b) }
@@ -41,15 +43,39 @@ public final class StandIns: @unchecked Sendable {
             if a.filter(\.isLetter).count > 1 { firstNames[b, default: []].append(a) }; guard a.count > 1, b.count > 1 else { continue }
             for (form, u) in [a + b, a.prefix(1) + b, b + a.prefix(1), a + b.prefix(1), b + a].enumerated() where userNames[u] == nil { userNames[u] = (a, b, form) }
         }
+        // In a list of every day, a day moved by 40 is another day of the list, and nobody could tell the copy from the original. Then they move further.
+        let days = Set(dates.compactMap { Self.day($0, monthFirst: monthFirst) }), months = Set(dates.compactMap(Self.month)), years = Set(dates.compactMap { $0.count == 4 ? Int($0) : nil })
+        search: for reach in [320, 1_000, 4_000, 12_000, 36_000] { for _ in 0..<60 {
+            let s = Int.random(in: reach / 8...reach) * (reach > 1_000 || Bool.random() ? -1 : 1)
+            if days.contains(where: { days.contains($0 + s) }) || months.contains(where: { m in [s / 31, s / 30, s / 30 + s.signum()].contains { months.contains(m + $0) } }) || years.contains(where: { years.contains($0 + s.signum() * max(1, abs(s) / 365)) }) { continue }
+            dateShift = s; break search
+        } }
     }
+    /// Days since 1970, near enough to compare dates with each other.
+    private static func day(_ s: String, monthFirst: Bool) -> Int? {
+        let n = s.split(whereSeparator: { !$0.isASCII || !$0.isNumber }).map(String.init); if n.count == 1, let v = Int(s), v > 1000, v < 80000, s.count == 5 { return v - 25569 }
+        if s.count == 8, n.count == 1, let v = Int(s) { return number(v / 10000, v / 100 % 100, v % 100) }
+        if let m = monthName(s) { guard n.count >= 2, let a = Int(n[0]), let b = Int(n[1]) else { return nil }; return a > 31 ? number(a, m, b) : number(b, m, a) }
+        guard n.count >= 3, let a = Int(n[0]), let b = Int(n[1]), let c = Int(n[2]), a < 3000, b < 32, c < 3000 else { return nil }
+        if n[0].count == 4 { return number(a, b, c) }; return b > 12 || s.contains("/") && monthFirst ? number(c, a, b) : number(c, b, a)
+    }
+    /// Months since year 0 for "1984-03", "03/1984" and "March 1984".
+    private static func month(_ s: String) -> Int? {
+        let n = s.split(whereSeparator: { !$0.isASCII || !$0.isNumber }).map(String.init)
+        if let m = monthName(s) { return n.count == 1 && n[0].count == 4 ? Int(n[0])! * 12 + m : nil }
+        guard n.count == 2, let a = Int(n[0]), let b = Int(n[1]) else { return nil }; return n[0].count == 4 ? a * 12 + b : n[1].count == 4 ? b * 12 + a : nil
+    }
+    private static func monthName(_ s: String) -> Int? { guard s.contains(where: \.isLetter) else { return nil }; let low = s.lowercased(); for list in monthNames { if let i = list.firstIndex(where: { low.contains($0.lowercased().prefix(3)) }) { return i + 1 } }; return nil }
+    private static func number(_ year: Int, _ month: Int, _ day: Int) -> Int { let full = year > 99 ? year : year > 30 ? 1900 + year : 2000 + year, y = month <= 2 ? full - 1 : full; return 365 * y + y / 4 - y / 100 + y / 400 + (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 719_469 }
 
     /// - Parameter owner: the finding the text belongs to; labels are numbered by it.
     public func replacement(for original: String, category: Category, owner: String, isNumber: Bool = false, isSerial: Bool = false, role: TextUnit.Role = .prose) -> String {
         lock.lock(); defer { lock.unlock() }
-        if isSerial, let d = Double(original), abs(d) < 1e9 { return "\(Int(d) + birthShift(original))" }
+        if isSerial, let d = Double(original), abs(d) < 1e9 { return "\(Int(d) + (category == .date ? dateShift : birthShift(original)))" }
         if isNumber {
             if category == .coordinates { return coordinate(original) }
             if category == .birthDate || category == .date, let d = shifted(original, by: category == .date ? dateShift : birthShift(original)) { return d }
+            if category == .money { return standIn(original, category) }
             // The same number in a number field, in a text field and in a sentence stays the same, so that files still join.
             return Self.isBare(original) ? standIn(original, category) : number(original, category)
         }
@@ -427,7 +453,25 @@ public final class StandIns: @unchecked Sendable {
         var out = "", number = ""; func flush() { if number.contains(where: \.isNumber) { out += coordinate(number) } else { out += number }; number = "" }
         for c in s { if c.isNumber || c == "." || (c == "-" || c == "+") && number.isEmpty { number.append(c) } else { flush(); out.append(c) } }; flush(); return out
     }
-    private func money(_ s: String) -> String { var first = true; return String(s.map { c in guard c.isNumber else { return c }; defer { first = false }; return first ? "1" : "0" }) }
+    /// Every amount gets another one with as many digits: "250 €" → "101 €", "1.250,50 €" → "1.001,50 €". The same amount stays the same, however it is written, and no new one is in the file.
+    private func money(_ s: String) -> String {
+        if s.contains("e") || s.contains("E"), Double(s) != nil { return number(s, .money) }
+        let c = Array(s), digits = c.indices.filter { c[$0].isNumber }; guard let first = digits.first else { return masked(s, "money") }
+        // Cents: one or two digits behind the last mark; in a number field as many as there are.
+        let mark = c.indices.last { (c[$0] == "." || c[$0] == ",") && $0 > first && $0 + 1 < c.count && c[$0 + 1].isNumber }, tail = mark.map { m in digits.filter { $0 > m } } ?? [], isPlain = Double(s) != nil
+        let cents = (1...2).contains(tail.count) || isPlain ? tail : [], whole = digits.filter { !cents.contains($0) }, hasCents = cents.contains { c[$0] != "0" }
+        let size = String(whole.map { c[$0] }.drop { $0 == "0" }).count, least = size < 2 ? 0 : Int(pow(10, Double(min(size, 17) - 1)))
+        let value = String(whole.map { c[$0] }.drop { $0 == "0" }) + "." + String(String(cents.map { c[$0] }).reversed().drop { $0 == "0" }.reversed())
+        func laidOut(_ n: Int) -> String {
+            var new = Array(String(n)); let extra = max(0, new.count - whole.count); new = Array(repeating: "0", count: max(0, whole.count - new.count)) + new
+            var out = c; for (k, i) in cents.enumerated() { out[i] = hasCents && k == 0 ? "5" : "0" }
+            for (k, i) in whole.enumerated() { out[i] = new[k + extra] }; if extra > 0 { out.insert(contentsOf: new.prefix(extra), at: first) }; return String(out)
+        }
+        func isFree(_ t: String) -> Bool { t != s && !taken.contains(t) && (foundCount == 0 || found.found(in: Array(t.utf8)).isEmpty) }
+        if let n = numbers["amount|" + value], isFree(laidOut(n)) { return laidOut(n) }
+        for _ in 0..<(foundCount + 20) { let n = least + next("amount\(size)"); if isFree(laidOut(n)) { numbers["amount|" + value] = n; return laidOut(n) } }
+        return laidOut(least + next("amount\(size)"))
+    }
 
     private func bank(_ s: String) -> String {
         let compact = s.filter { $0.isLetter || $0.isNumber }

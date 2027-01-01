@@ -105,7 +105,8 @@ enum Patterns {
         rule(.birthDate, "(?:(?:geburtsdat|geburtstag|geboren|birth|\\bborn\\b|\\bDOB\\b)[^\\n\\d]{0,60}|\\bgeb\\.[^\\n\\d)]{0,40})(\(datePattern))", group: 1, needs: [.digit], rank: 87, caseless: true),
         rule(.birthDate, "\\b(?:geb\\.?|geboren(?: am)?|Geburtsdatum|Geburtstag|geb\\.-Datum|born(?: on)?|DOB|D\\.O\\.B\\.|date of birth|birth ?date|birthday|née? le|nacid[oa] el|nat[oa] il|\\*)\\s*[:.]?\\s*(?:am |on |the )?(\(datePattern))", group: 1, needs: [.digit], rank: 88, caseless: true),
         rule(.date, datePattern, needs: [.digit], rank: 40, caseless: true),
-        rule(.money, "(?:(?:€|\\$|£|CHF|EUR|USD|GBP)\\s?\\d{1,3}(?:[.,'\\s]?\\d{3})*(?:[.,]\\d{1,2})?|\\b\\d{1,3}(?:[.,'\\s]?\\d{3})*(?:[.,](?:\\d{1,2}|-))?\\s?(?:€|EUR\\b|Euro\\b|USD\\b|GBP\\b|CHF\\b|£|\\$))", needs: [.digit], rank: 38),
+        // "$1178.64" as a whole, not "$117". Groups of three with a mark between them, or digits without one.
+        rule(.money, "(?:€|\\$|£|CHF|EUR|USD|GBP)\\s?(?:\\d{1,3}(?:[.,'’ \\u00A0\\u202F]\\d{3})+(?:[.,]\\d{1,2})?|\\d{1,18}(?:[.,]\\d{1,18})?)(?!\\d)|(?<!\\d)(?<!\\d[.,])(?:\\d{1,3}(?:[.,'’ \\u00A0\\u202F]\\d{3})+(?:[.,](?:\\d{1,2}|-))?|\\d{1,18}(?:[.,](?:\\d{1,18}|-))?)\\s?(?:€|EUR\\b|Euro\\b|USD\\b|GBP\\b|CHF\\b|£|\\$)", needs: [.digit], rank: 38),
 
         // Network and devices
         // postgres://user:password@db.company.com:5432/…

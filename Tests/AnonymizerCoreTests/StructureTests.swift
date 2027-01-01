@@ -109,6 +109,8 @@ import Testing
         all(["48°08'14.2\"N 11°34'34.4\"E", "52°31'12.0\"N 13°24'17.8\"E"], .coordinates); all(["TK", "AB", "MF", "TKA"], .person) { $0.allSatisfy(\.isUppercase) }
         all(["clara.whitfield@gmail.com", "clara.whitfield@yahoo.com"], .email); all(["https://mail.brightfen.test/", "https://api.brightfen.test/", "https://kiel.brightfen.test/", "https://ulm.brightfen.test/"], .link) { $0.contains(".company1.example/") }
         #expect(made(["AF"], .person, names: [("anna", "falk")])[0].count == 2)
+        all(["250 €", "251 €", "100 €", "1.250,50 €", "$1,250.75", "CHF 980.-", "12,99 €", "0,50 €"], .money) { $0.range(of: "^(?:\\$|CHF )?[\\d.,]+-?(?: €)?$", options: .regularExpression) != nil }
+        all(["250", "871.89", "-250.5", "99999"], .money, isNumber: true) { Double($0) != nil }; let sums = made(["250 €", "250,00 €", "250"], .money); #expect(sums[0].dropLast(2) == sums[2] && sums[1] == sums[2] + ",00 €", "\(sums)")
     }
     /// The same number in a number field, in a text field and in an address of the web.
     @Test func theSameStaysTheSame() {

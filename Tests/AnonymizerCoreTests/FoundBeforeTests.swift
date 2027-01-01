@@ -229,6 +229,31 @@ private func values(_ s: String, _ name: String, _ c: AnonymizerCore.Category) a
         let r = try await anonymize(d, "a.xlsx"), z = try ZipArchive(r.data, name: "a.xlsx"), s = String(decoding: try z.data(of: z.entries.first { $0.name == "xl/worksheets/sheet1.xml" }!), as: UTF8.self)
         #expect(!s.contains("quenfell")); #expect(s.contains("<oddHeader>&amp;C") && s.contains("&amp;R&amp;\"Arial,Bold\"&amp;12Page &amp;P</oddHeader>")); #expect(r.job.findings.contains { $0.value == "jaro@quenfell.test" })
     }
+    /// With amounts switched on, "$CN$53,100" in a formula was dollars, and 1,452 formulas of a real table were broken.
+    @Test func cellsInFormulasAreNoDollars() async throws {
+        let ns = "xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"", rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        let formulas = ["FIXED(MAX(0,MIN($CN$53,100)),0)&amp;\" / 100 €\"", "COUNT($D$9:$D$608)", "SUM($9:$608)", "B$5*2", "INDEX($CB$9:$CB$373,117)", "SUM(A1:$B$2 $C$3:D4)"]
+        let rows = formulas.enumerated().map { "<row r=\"\($0 + 1)\"><c r=\"A\($0 + 1)\"><f>\($1)</f><v>\(117 + $0)</v></c><c r=\"B\($0 + 1)\" t=\"inlineStr\"><is><t>\(["250 €", "100 €", "$1178.64", "117 €", "A$5", "US$500"][$0])</t></is></c></row>" }.joined()
+        let d = zip([("[Content_Types].xml", Data("<?xml version=\"1.0\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/><Override PartName=\"/xl/worksheets/sheet1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/></Types>".utf8)),
+                     ("_rels/.rels", Data("<?xml version=\"1.0\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"\(rel)/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>".utf8)),
+                     ("xl/workbook.xml", Data("<?xml version=\"1.0\"?><workbook \(ns) xmlns:r=\"\(rel)\"><sheets><sheet name=\"One\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>".utf8)),
+                     ("xl/_rels/workbook.xml.rels", Data("<?xml version=\"1.0\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"\(rel)/worksheet\" Target=\"worksheets/sheet1.xml\"/></Relationships>".utf8)),
+                     ("xl/worksheets/sheet1.xml", Data("<?xml version=\"1.0\"?><worksheet \(ns)><sheetData>\(rows)</sheetData></worksheet>".utf8))])
+        let r = try await anonymize(d, "a.xlsx") { $0.categories = Set(AnonymizerCore.Category.allCases) }, z = try ZipArchive(r.data, name: "a.xlsx"), s = String(decoding: try z.data(of: z.entries.first { $0.name == "xl/worksheets/sheet1.xml" }!), as: UTF8.self)
+        for f in formulas.dropFirst() { #expect(s.contains("<f>\(f)</f>"), "\(f)") }; #expect(s.contains("<f>FIXED(MAX(0,MIN($CN$53,100)),0)&amp;\" / ") && !s.contains("100 €"))
+        for a in ["250 €", "1178", "178.64", "117 €", "A$5<", "US$500"] { #expect(!s.contains(a), "\(a)") }; #expect(r.result.isClean, "\(r.result.leftovers)")
+    }
+    /// A list with a line for every day: a day moved by 40 is another day of the list, and every amount became "100 €". The app then said that something was left.
+    @Test func everyDayAndEveryAmount() async throws {
+        let first = Date(timeIntervalSince1970: 1_704_067_200), f = DateFormatter(); f.timeZone = TimeZone(identifier: "UTC"); f.locale = Locale(identifier: "en_US_POSIX"); let amounts = ["5 €", "20 €", "100 €", "250 €", "1.000 €", "1.250,50 €", "2.500,00 €"]
+        for form in ["yyyy-MM-dd", "dd.MM.yyyy", "d MMM yyyy"] {
+            f.dateFormat = form; let old = (0..<500).map { [f.string(from: first.addingTimeInterval(Double($0) * 86400)), amounts[$0 % 7], "\(100 + $0 % 300)"] }
+            let r = try await anonymize(Data(("date;amount;price\n" + old.map { $0.joined(separator: ";") }.joined(separator: "\n") + "\n").utf8), "a.csv") { $0.categories = Set(AnonymizerCore.Category.allCases) }
+            let new = String(decoding: r.data, as: UTF8.self).split(separator: "\n").dropFirst().map { $0.components(separatedBy: ";") }; try #require(new.count == 500); #expect(r.result.isClean, "\(r.result.leftovers.prefix(3))")
+            for c in 0..<3 { #expect(Set(Swift.zip(old, new).map { $0[c] + "|" + $1[c] }).count == Set(old.map { $0[c] }).count && Set(new.map { $0[c] }).count == Set(old.map { $0[c] }).count && Set(new.map { $0[c] }).isDisjoint(with: old.map { $0[c] }), "column \(c), \(form)") }
+            let days = new.compactMap { f.date(from: $0[0]) }; #expect(days.count == 500 && Swift.zip(days, days.dropFirst()).allSatisfy { $1.timeIntervalSince($0) == 86400 }, "the days stay one after the other")
+        }
+    }
     @Test func folderNamesAndLinksInside() async throws {
         let z = try ZipArchive(try await anonymize(zip([("ziva@quenfell.test/index.html", Data("<a href=\"Ziva%20Quenfell.txt\">x</a>".utf8)), ("ziva@quenfell.test/Ziva Quenfell.txt", Data("Ziva Quenfell".utf8))]), "a.zip").data, name: "a.zip")
         #expect(!z.entries.contains { $0.name.lowercased().contains("quenfell") }); let page = String(decoding: try z.data(of: z.entries.first { $0.name.hasSuffix(".html") }!), as: UTF8.self), file = try #require(z.entries.first { $0.name.hasSuffix(".txt") }).name.split(separator: "/").last!

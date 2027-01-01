@@ -24,7 +24,7 @@ enum Doubts {
         case .idNumber where s.rank == 77 && place.isSource: return v.contains("/") || v.contains(".") || v.filter(\.isNumber).count < 6
         case .address: return v.contains("`") || v.contains("_") || v.contains("{") || v.contains("\\(") || matches(port, v) && !(unit.key.map(isPostal) ?? false) || place.isProgram && words(v).contains(where: isCamelCase)
         // "$1" and `w-2 ${size}` in a script
-        case .money: return place.isSource && (v.hasSuffix("$") || v.hasPrefix("$") && v.count < 4 && v.dropFirst().allSatisfy(\.isNumber))
+        case .money: return isCell(s.range, text, unit) || place.isSource && (v.hasSuffix("$") || v.hasPrefix("$") && v.count < 4 && v.dropFirst().allSatisfy(\.isNumber))
         case .link: return isNoLink(v, place)
         case .birthDate: return s.source == .field && !looksLikeBirth(v, unit.isNumber)
         case .network: return isNoDevice(v, s, text, unit, place)
@@ -88,6 +88,15 @@ enum Doubts {
         }
         return nil
     }
+    /// "$CN$53,100", "$9:$608" and "Sheet1!A$5" in a formula are cells, no dollars. "US$500" and "A$5" in a sentence are money.
+    private static func isCell(_ r: NSRange, _ text: NSString, _ unit: TextUnit) -> Bool {
+        let v = text.substring(with: r), end = NSMaxRange(r), before = text.substring(with: NSRange(location: max(0, r.location - 6), length: min(6, r.location))), after = text.substring(with: NSRange(location: end, length: min(6, text.length - end)))
+        func has(_ s: String, _ p: String) -> Bool { s.range(of: p, options: .regularExpression) != nil }
+        if v.hasSuffix("$") { return has(after, "^[A-Z]{0,3}\\$?\\d") }
+        guard v.hasPrefix("$"), v.dropFirst().first?.isNumber == true else { return false }
+        if has(before, "\\$[A-Z]{1,3}$|[!]$|\\d:$|[!:.][A-Z]{1,3}$") || has(after, "^:\\$?[A-Z]{0,3}\\$?\\d") { return true }
+        return has(before, "(?:^|[^\\p{L}])[A-Z]{1,3}$") && (unit.role == .code || has(text as String, "^\\s*(?:of:)?="))
+    }
     private static let sentence = try! NSRegularExpression(pattern: "\\p{Ll}{4,}\\. \\p{Lu}"), town = try! NSRegularExpression(pattern: "\\b\\d{4,5}\\s+\\p{Lu}")
     private static func endsLikeStreet(_ v: String) -> Bool {
         guard !matches(town, v), let word = words(v.components(separatedBy: .decimalDigits)[0]).last?.lowercased() else { return false }
@@ -100,6 +109,9 @@ enum Doubts {
         let low = v.lowercased(), isPlain = v.allSatisfy(\.isLetter)
         switch c {
         // A word as a password stays a word everywhere else.
+        // "117" in a column of prices is an amount only there, and 2024 in a column of years a date only there. Elsewhere it is any number.
+        case .money: return v.contains { !$0.isNumber && !".,'’- \u{A0}\u{202F}".contains($0) }
+        case .date: return v.contains { !$0.isNumber && $0 != " " }
         case .secret: return !isPlain || v.count >= 12 && v != low && v != v.uppercased() && !Names.isEveryday(v)
         case .username: return !tools.contains(low) && !owners.contains(low) && !(isPlain && Names.isEveryday(v) && !Names.isGiven(v))
         default: return v != low || !isPlain || v.count > 4 && !tools.contains(low) && !Names.isEveryday(v) || c == .person && Names.isGiven(v)

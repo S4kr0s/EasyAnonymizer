@@ -246,9 +246,9 @@ public final class Job: @unchecked Sendable {
                 if let a = first, let b = last, u.column != nil || abs(a.at - b.at) < 5 { full.append((a.name, b.name)); first = nil; last = nil }
             }
         }
-        var found: Set<String> = []
-        for f in findings { for o in f.occurrences { if case .text(let u, let r) = o.place, r.length >= 4 { let v = (files[o.file].units[u].text as NSString).substring(with: r); if v.contains(where: \.isNumber) { found.insert(v) } } } }
-        standIns = StandIns(style: options.style, taken: taken, found: found, names: full)
+        var found: Set<String> = [], dates: Set<String> = []
+        for f in findings { for o in f.occurrences { if case .text(let u, let r) = o.place, r.length >= (f.category == .money ? 3 : 4) { let v = (files[o.file].units[u].text as NSString).substring(with: r); if v.contains(where: \.isNumber) { found.insert(v); if f.category == .date { dates.insert(v) } } } } }
+        standIns = StandIns(style: options.style, taken: taken, found: found, names: full, dates: dates)
     }
 
     // MARK: The user's choices
@@ -404,7 +404,7 @@ public final class Job: @unchecked Sendable {
         return urls
     }
 
-    struct Leftover { var value: String, file: String, node: Int?, regions: [Region] }
+    struct Leftover { var value: String, file: String, node: Int?, regions: [Region], count = 0 }
     private var repairs: [Int: [Region]] = [:] { didSet { ready = nil } }
     private var rawRepairs: [Int: Set<String>] = [:] { didSet { ready = nil } }
     /// Covers what the check found. Returns false if there is nothing to be done about it.
@@ -472,15 +472,23 @@ public final class Job: @unchecked Sendable {
             let skip: Set<TextUnit.Role> = [.technical]; var text = n.file.units.filter { !skip.contains($0.role) }.map(\.text).joined(separator: "\n") + "\n" + n.file.metadata.map(\.value).joined(separator: "\n") + "\n" + n.name
             for k in keptTexts where text.contains(k) { text = text.replacingOccurrences(of: k, with: " ") }
             if text.contains("%") { text = Detector.decoded(text) }
-            for v in words.found(in: Array(text.utf8)).sorted().map({ wanted[$0] }) where !Self.ranges(v, text).isEmpty {
+            for v in words.found(in: Array(text.utf8)).sorted().map({ wanted[$0] }) { let count = Self.ranges(v, text).count; guard count > 0 else { continue }
                 let isPicture = n.file is ImageFile || n.file is PDFFile
-                left.append(Leftover(value: v, file: n.name, node: same ? n.id : nil, regions: isPicture ? n.file.units.enumerated().flatMap { u, unit in Self.ranges(v, unit.text).flatMap { n.file.regions(unit: u, range: $0) } } : []))
+                left.append(Leftover(value: v, file: n.name, node: same ? n.id : nil, regions: isPicture ? n.file.units.enumerated().flatMap { u, unit in Self.ranges(v, unit.text).flatMap { n.file.regions(unit: u, range: $0) } } : [], count: count))
             }
             guard let raw = n.original else { continue }
             let bytes = [UInt8](raw)
             for v in narrow.found(in: bytes, whole: { $0 < 7 }).union(wide.found(in: bytes, step: 2, whole: { $0 < 14 })).sorted().map({ long[$0] }) where !keptTexts.contains(where: { $0.contains(v) }) && !left.contains(where: { $0.value == v && $0.file == n.name }) { left.append(Leftover(value: v, file: n.name, node: same ? n.id : nil, regions: [])) }
         }
-        progress(1); return left
+        progress(1); let madeUp = Dictionary(uniqueKeysWithValues: Set(left.map { $0.node ?? -1 }).map { ($0, self.madeUp(in: $0, left)) }); return left.filter { !madeUp[$0.node ?? -1, default: []].contains($0.value) }
+    }
+    /// Values that are only there because they are somebody else's replacement: the 3rd moved by 40 days can be the 12th of the list. Every place of the original is replaced, and the copy has no more of them than were put in.
+    private func madeUp(in node: Int, _ left: [Leftover]) -> Set<String> {
+        guard node >= 0, node < nodes.count else { return [] }; let mine = left.filter { $0.node == node && $0.count > 0 && $0.regions.isEmpty }, needles = Needles(mine.map { Array($0.value.utf8) }), all = edits()[node].texts
+        var put = [Int](repeating: 0, count: mine.count), isOpen = [Bool](repeating: false, count: mine.count)
+        for list in all.values { for e in list { for i in needles.found(in: Array(e.replacement.utf8)) { put[i] += Self.ranges(mine[i].value, e.replacement).count } } }
+        for (u, unit) in allFiles[node].units.enumerated() { for i in needles.found(in: Array(unit.text.utf8)) where put[i] > 0 && !isOpen[i] { isOpen[i] = Self.ranges(mine[i].value, unit.text).contains { r in !(all[u] ?? []).contains { NSIntersectionRange($0.range, r).length > 0 } } } }
+        return Set(mine.indices.filter { put[$0] > 0 && !isOpen[$0] && mine[$0].count <= put[$0] }.map { mine[$0].value })
     }
     private static func ranges(_ v: String, _ text: String) -> [NSRange] { (try? NSRegularExpression(pattern: "(?<![\\p{L}\\d])\(NSRegularExpression.escapedPattern(for: v))(?![\\p{L}\\d])"))?.matches(in: text, range: NSRange(location: 0, length: (text as NSString).length)).map(\.range) ?? [] }
 }

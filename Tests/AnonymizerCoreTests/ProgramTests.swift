@@ -132,7 +132,7 @@ struct ReviewTests {
     @Test func commonFirstNamesAreKnown() async throws {
         for n in ["Markus", "Phil", "Chris", "Ashley", "Uschi", "Ruby", "Mark"] { #expect(Names.find(in: "We met \(n) Obermoser at noon.", role: .prose).contains { $0.range == NSRange(location: 7, length: n.count + 10) && $0.category == .person }, "\(n)") }
         #expect(!(try await run([("a.txt", "Contact: Mark Obermoser\n")]).text("").contains("Obermoser")))
-        #expect(try await run([("a.csv", "product,price\nRose Quarz,4.90\nPenny Markt,2.00\n")]).job.findings.isEmpty)
+        #expect(try await run([("a.csv", "product,price\nRose Quarz,4.90\nPenny Markt,2.00\n")]).job.findings.allSatisfy { $0.category == .money && !$0.isOn })
         for s in ["The level Ruby Depths is next to Amber Hollow.", "Bill To and Bill Number", "Mark Done", "Ships from Sierra Leone", "Will Kubernetes work?"] { #expect(Names.find(in: s, role: .prose).isEmpty, "\(s)") }
     }
     /// The words in the app's own list are the ones the rules were made with.

@@ -20,7 +20,7 @@ enum FieldNames {
         (.coordinates, ["lat", "latitude", "breitengrad", "breite geo", "lon", "lng", "long", "longitude", "längengrad", "laengengrad", "coordinates", "koordinaten", "gps", "geo", "gps position", "gps location", "latlng", "latlong", "geolocation", "geometry"]),
         (.link, ["profile url", "profileurl", "website", "homepage", "webseite", "avatar", "avatar url", "avatarurl", "photo url", "photourl", "picture url", "profile image"]),
         (.date, ["date", "datum", "created", "created at", "createdat", "updated at", "updatedat", "timestamp", "erstellt am", "modified", "last login", "hire date", "eintrittsdatum", "einstellungsdatum", "rechnungsdatum", "invoice date", "order date", "bestelldatum", "termin", "appointment", "due date"]),
-        (.money, ["salary", "gehalt", "lohn", "income", "einkommen", "bruttogehalt", "nettogehalt", "wage", "amount", "betrag", "price", "preis", "total", "summe", "balance", "kontostand", "saldo", "revenue", "umsatz", "brutto", "netto", "miete", "rent", "kaltmiete", "warmmiete"]),
+        (.money, ["salary", "gehalt", "lohn", "income", "einkommen", "bruttogehalt", "nettogehalt", "wage", "amount", "betrag", "price", "preis", "unit price", "einzelpreis", "total", "summe", "balance", "kontostand", "saldo", "revenue", "umsatz", "brutto", "netto", "miete", "rent", "kaltmiete", "warmmiete"]),
     ]
     /// Field names that are understood and harmless.
     private static let harmless: Set<String> = ["gültig bis", "gültig ab", "expiry", "expires", "valid until", "valid thru", "staatsangehörigkeit", "nationality", "größe", "height", "augenfarbe", "bemerkungen", "remarks", "id", "type", "typ", "status", "state", "count", "anzahl", "menge", "quantity", "qty", "title", "titel", "description", "beschreibung", "version", "color", "colour", "farbe", "size", "größe", "currency", "währung", "language", "sprache", "locale", "country", "land", "country code", "gender", "geschlecht", "age", "alter", "category", "kategorie", "product", "produkt", "article", "artikel", "unit", "einheit", "position", "pos", "index", "level", "role", "rolle", "active", "aktiv", "enabled", "url", "path", "format", "encoding", "width", "height", "department", "abteilung", "product name", "file name", "filename", "class name", "tag", "tags", "label", "text", "value", "key", "comment", "note", "notes", "notiz", "bemerkung", "message", "nachricht", "subject", "betreff", "anrede", "salutation", "jobtitle", "job title", "beruf"]
@@ -90,7 +90,8 @@ enum FieldNames {
     private static func classify(_ key: String) -> Category? {
         let parts = key.split(separator: ".").map { String($0) }
         guard let last = parts.last else { return nil }
-        if thingFields.contains(normalize(last)) { return nil }
+        // A price belongs to a thing, but it is an amount.
+        if thingFields.contains(normalize(last)) { return lookup[normalize(last)] == .money ? .money : nil }
         let n = normalize(last), parents = parts.dropLast().flatMap { normalize($0).split(separator: " ").map(String.init) }
         // {"kernelspec": {"display_name": "Python 3"}} in notebooks.
         if parents.contains("kernelspec") || parents.contains("kernel") { return nil }

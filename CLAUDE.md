@@ -36,6 +36,8 @@ Finder menu or drop window → list with switches → checked copy next to the o
 - **Every Mac finds the same.** Whether a word is an everyday word is asked from the app's own list (`Words`, `Resources/Words.txt`, made by
   `scripts/make-words.sh`), never from `NLEmbedding`, lemmas or the spell checker: macOS loads those dictionaries on demand, and on a Mac without the German one
   rare names stayed without a word. `Names.tagged` (Apple's name recognition) differs between Macs, too: it may only add finds, no rule may need it.
+- **A made-up value must not be in the original.** A day moved by 40 is another day of the list, "250 €" became "100 €" next to a real one: nobody can tell them apart, and `check` said something
+  was left. `StandIns` avoids what is in the file; what still meets is recognised by `Job.madeUp`. Different values stay different, or the copy is useless for analysis.
 - **Say what wasn't checked** (`coverage`, `notes`). Never claim more.
 - Search patterns must survive any text: `Detector.inPieces` cuts endless runs. `SpeedTests` holds the bad cases.
 - Finder extension: never register a volume root (see EasyNewFile's CLAUDE.md, WatchList).
@@ -45,6 +47,8 @@ Finder menu or drop window → list with switches → checked copy next to the o
   Python libraries; run it in both modes after every change to detection or formats.
 - `Tests/Everyday/compare.py <old anonymize> <new anonymize> [folder]` shows what a change finds more or less: first on the made-up documents
   there, then on a folder of real ones. A word added to `FieldNames` needs this most ("parent" once renamed `kind: Deployment`).
+- `Tests/Everyday/everything_on.py <anonymize> <folder>`: dates and amounts are off by default, so no other run sees them. Turns every switch on and says what is left and which
+  formulas changed. Without it `$CN$53` was taken for 53 dollars and broke 1,452 formulas of a real table.
 - After a change to detection also run a copy of a real code project (the copy of a Swift package must still build) and compare the
   finds in many real documents with the run before: a rule for one kind of file easily loses names in another.
 - `Tests/Film/run.sh <photo> […]`: makes films with a moving camera out of photos with faces or plates and looks at every frame of the copies.

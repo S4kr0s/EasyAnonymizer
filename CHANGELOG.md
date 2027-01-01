@@ -2,7 +2,7 @@
 
 All notable changes to EasyAnonymizer are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - 2027-01-01
+## [0.1.1] - 2027-01-01
 
 First release.
 
@@ -16,3 +16,7 @@ First release.
 - English and German.
 - Check for Updates… and automatic update checks (Sparkle). Updates are signed and checked with an EdDSA key.
 - Signed with a Developer ID and notarized by Apple.
+
+## [0.1.0] - 2027-01-01
+
+Withdrawn a few minutes after it came out, before anyone had downloaded it: the app quit right after the start.

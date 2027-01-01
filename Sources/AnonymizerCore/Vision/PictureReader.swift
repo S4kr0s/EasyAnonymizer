@@ -51,7 +51,7 @@ enum Recognition {
         let answer = Answer<T>(), fault = fault
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { c in
-                answer.wait(c); threads.addOperation { if !answer.isKnown { answer.give($fault.withValue(fault) { $isStopped.withValue({ answer.isKnown }) { Result { try work() } } }) } }
+                answer.wait(c); threads.addOperation { if !answer.isKnown { answer.give($fault.withValue(fault) { $stop.withValue(Stop { answer.isKnown }) { Result { try work() } } }) } }
             }
         } onCancel: { answer.give(.failure(CancellationError())) }
     }
@@ -64,15 +64,17 @@ enum Recognition {
     }
 
     /// For tests: decides which attempts fail.
-    @TaskLocal static var fault: (@Sendable (_ attempt: Int) -> Bool)?
-
-    @TaskLocal private static var isStopped: @Sendable () -> Bool = { false }
+    @TaskLocal static var fault: Fault?
+    @TaskLocal private static var stop: Stop?
+    /// Never a function as a task-local value itself: the release build of Xcode 26 then asks macOS for a type that it doesn't know, and crashes. 0.1.0 quit at every start.
+    struct Fault: Sendable { let fails: @Sendable (_ attempt: Int) -> Bool }
+    private struct Stop: Sendable { let isThere: @Sendable () -> Bool }
 
     static let pauses: [Double] = [0, 1, 2, 4, 8, 15, 20]
     static func attempt<T>(_ work: (_ onProcessor: Bool) throws -> T) throws -> T {
         for (n, pause) in pauses.enumerated() {
-            if let fault { if fault(n) { continue } } else if pause > 0 { Thread.sleep(forTimeInterval: pause) }
-            if isStopped() { throw CancellationError() }
+            if let fault { if fault.fails(n) { continue } } else if pause > 0 { Thread.sleep(forTimeInterval: pause) }
+            if stop?.isThere() == true { throw CancellationError() }
             if let out = try? work(n % 2 == 1) { return out }
         }
         throw Failed()

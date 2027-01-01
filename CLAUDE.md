@@ -62,5 +62,8 @@ Finder menu or drop window → list with switches → checked copy next to the o
 - Look at the screens without a window: `SCREENS_TO=<folder> .build/debug/EasyAnonymizer <absolute file paths>` writes PNGs
   (debug builds only; glass buttons look plain there; German only from a bundle with `de.lproj`, started with `-AppleLanguages "(de)"`).
 - Prove the network block: `PROBE_PORT=<port>` in a debug build inside the bundle.
+- **GitHub builds with an older Xcode than this Mac**, and the unit tests only see the debug build. `scripts/start-check.sh <app>` starts the finished app and runs the release build over example files; CI and the release
+  do it before anything is published. Before tagging, also start what GitHub built here: `gh run download <ci run> -n EasyAnonymizer-test`. 0.1.0 passed every test and a local rehearsal and quit at every start
+  (a function as a `@TaskLocal` value, see `Recognition.Fault`).
 - Version: `VERSION`; CFBundleVersion is the commit count. Releases: tag `v<VERSION>`; only the owner pushes tags.
   The update key's public half is `sparkle_public_key`; the private half is in the owner's login keychain (account `de.sakros.EasyAnonymizer`).

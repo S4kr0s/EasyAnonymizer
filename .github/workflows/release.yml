@@ -102,6 +102,9 @@ jobs:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: ./build.sh --release --require-notarization
 
+      - name: The built app stays open, and the release build works on example files
+        run: scripts/start-check.sh build/EasyAnonymizer.app
+
       - name: Publish the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}

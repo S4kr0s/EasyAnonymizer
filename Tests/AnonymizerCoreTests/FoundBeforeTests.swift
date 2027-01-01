@@ -382,7 +382,7 @@ private func values(_ s: String, _ name: String, _ c: AnonymizerCore.Category) a
         try zip([("p.png", picture)]).write(to: files[0]); try Data((0..<900).map { UInt8(truncatingIfNeeded: $0 &* 197) }).write(to: files[1]); try Data("Mieter: Jonas Falk\n".utf8).write(to: files[2])
         for dropped in [files, [folder]] {
             let to = outside.appendingPathComponent("\(dropped.count)"); try FileManager.default.createDirectory(at: to, withIntermediateDirectories: true)
-            let job = Job(urls: dropped, options: options); try await Recognition.$fault.withValue({ _ in true }) { try await job.read() }; await job.find(); let r = try await job.save(to: to)
+            let job = Job(urls: dropped, options: options); try await Recognition.$fault.withValue(.init { _ in true }) { try await job.read() }; await job.find(); let r = try await job.save(to: to)
             let written = try FileManager.default.subpathsOfDirectory(atPath: to.path).map { ($0 as NSString).lastPathComponent }
             #expect(written.contains { $0.hasPrefix("c") && $0.hasSuffix(".txt") }); #expect(!written.contains { $0.hasSuffix(".zip") || $0.hasSuffix(".bin") }); #expect(r.urls.count == 1)
             for n in ["a Clara Whitfield.zip", "b.bin"] { #expect(job.notes.contains { $0.contains(n) }) }; #expect(!job.findings.contains { $0.value.contains("Whitfield") })
@@ -455,18 +455,18 @@ private func values(_ s: String, _ name: String, _ c: AnonymizerCore.Category) a
     private func files(_ make: (URL) throws -> Void) throws -> URL { let u = FileManager.default.temporaryDirectory.appendingPathComponent("test-\(UUID().uuidString)"); try FileManager.default.createDirectory(at: u, withIntermediateDirectories: true); try make(u); return u }
     /// On a very busy Mac the text recognition fails. A letter then counted as "nothing private found".
     @Test func aRecognitionThatFailsIsAskedAgain() async throws {
-        let r = try await Recognition.$fault.withValue({ $0 < Recognition.pauses.count - 1 }) { try await anonymize(ImageFile.plainPNG(page(turned: .up)), "a.png") }
+        let r = try await Recognition.$fault.withValue(.init { $0 < Recognition.pauses.count - 1 }) { try await anonymize(ImageFile.plainPNG(page(turned: .up)), "a.png") }
         #expect(r.job.findings.contains { $0.value.contains("Lindemann") }); #expect(r.result.isClean)
     }
     @Test func notLookingIsNeverNothingFound() async throws {
         let picture = ImageFile.plainPNG(page(turned: .up)), always: @Sendable (Int) -> Bool = { _ in true }; let folder = try files { u in try picture.write(to: u.appendingPathComponent("a.png")); try Data("Mail: ziva@quenfell.test".utf8).write(to: u.appendingPathComponent("b.txt")) }; defer { try? FileManager.default.removeItem(at: folder) }
         var o = Options(); o.usesLanguageModel = false; let options = o
-        await #expect(throws: AnonymizerError.notSeen("a.png")) { try await Recognition.$fault.withValue(always) { try await Job(urls: [folder.appendingPathComponent("a.png")], options: options).read() } }
+        await #expect(throws: AnonymizerError.notSeen("a.png")) { try await Recognition.$fault.withValue(.init(fails: always)) { try await Job(urls: [folder.appendingPathComponent("a.png")], options: options).read() } }
         // In a folder only this one file is left out, and the list says so.
-        let job = Job(urls: [folder], options: options); try await Recognition.$fault.withValue(always) { try await job.read() }; await job.find()
+        let job = Job(urls: [folder], options: options); try await Recognition.$fault.withValue(.init(fails: always)) { try await job.read() }; await job.find()
         #expect(job.notes.contains { $0.hasPrefix("a.png: ") })
         // A copy that nobody could read again doesn't count as checked.
-        let one = Job(urls: [folder.appendingPathComponent("a.png")], options: options); try await one.read(); await one.find(); let r = try await Recognition.$fault.withValue(always) { try await one.save() }
+        let one = Job(urls: [folder.appendingPathComponent("a.png")], options: options); try await one.read(); await one.find(); let r = try await Recognition.$fault.withValue(.init(fails: always)) { try await one.save() }
         #expect(!r.checked && !r.isClean)
     }
     @Test func aPDFSaysNothingAboutToday() async throws {
